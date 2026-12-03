@@ -1,0 +1,20 @@
+[
+    {
+      "customer_id": "KH-CUST-0001",
+    "name": "Amara Okafor",
+    "phone": "+2348012345678",
+    "notes": ""
+},
+{
+    "customer_id": "KH-CUST-0002",
+    "name": "Chinedu Eze",
+    "phone": "+2348023456789",
+    "notes": ""
+},
+{
+     "customer_id": "KH-CUST-0003",
+    "name": "Tomiwa Adeyemi",
+    "phone": "+2348034567890",
+    "notes": ""
+}
+]
