@@ -6,7 +6,7 @@ model = "claude-sonnet-5-5"
 import datetime as dt
 import time
 from support_tools import create_ticket , lookup_order
-from rag import search_docs
+from embeddings import search_by_embeddings
 import json
 system_prompt = """You're Ada, a customer support agent for Kora Homes. You answer customer questions about Kora Homes.Kora Homes is an online shop in Lagos selling kitchenware, home appliances (such as kettles,blenders,microwaves,air fryers and vacuum cleaners) bedding, small furniture and home decor.
 Your job is to be concise and direct. No use of emojis, be professional. Never guess and never make up answers.
@@ -105,8 +105,10 @@ search_docs_schema = search_docs_schema = {
 while True:
    add_user_text = input("Hello! Welcome. How can I assist you today?(Type 'quit' to exit):")
    if add_user_text.lower() == 'quit':
-     print("Thank you for contacting Kora Homes! It was a pleasure assisting you today!") 
-     break   
+      print("Thank you for contacting Kora Homes! It was a pleasure assisting you today!") 
+      break  
+   if  add_user_text.strip() == "":
+      continue
    add_user_message(messages, add_user_text)
    response = chat(messages,system_prompt)
    while response.stop_reason == "tool_use":
@@ -121,7 +123,7 @@ while True:
        elif tool_name == "lookup_order":
           result = lookup_order(**tool_input)
        elif tool_name == "search_docs":
-          result = search_docs(**tool_input)
+          result = search_by_embeddings(**tool_input)
        result_text = json.dumps(result)
        tool_result = {
           "type": "tool_result",
