@@ -23,7 +23,7 @@ def chunk_document(documents):
           }
         })
   return chunks
-FILLER_WORDS = ["how", "do", "i", "have", "to", "an", "a", "the", "is", "of", "and", "you", "your", "can", "what","i","to", "an","my", "me","does", "will", "we", "our"]
+FILLER_WORDS = ["how","it", "do", "i", "have", "to", "an", "a", "the", "is", "of", "and", "you", "your", "can", "what","i","to", "an","my", "me","does", "will", "we", "our"]
 def search_chunks(question,chunks):
    words = question.lower().strip("?").split()
    kept = []
@@ -62,9 +62,9 @@ def search_docs(question):
 if __name__ == "__main__":
  docs = text_finder()
  chunks = chunk_document(docs)
- question = "How long do I have to return an item?"
+ question = "I ordered some bedding five days ago. I've already opened and used it, but I've changed my mind and would like to return it. Can I get a refund?"
  search = search_chunks(question,chunks)
- new = search_docs("Is delivery free? How much is delivery?")
- print(new)
+ new = search_docs("I ordered some bedding five days ago. I've already opened and used it, but I've changed my mind and would like to return it. Can I get a refund?")
+ print(new[0]["source"])
 
 
