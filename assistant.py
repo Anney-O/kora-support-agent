@@ -8,6 +8,7 @@ import time
 from support_tools import create_ticket , lookup_order
 from embeddings import search_by_embeddings
 import json
+from memory_tools import get_customer_memory, save_fact
 system_prompt = """You're Ada, a customer support agent for Kora Homes. You answer customer questions about Kora Homes.Kora Homes is an online shop in Lagos selling kitchenware, home appliances (such as kettles,blenders,microwaves,air fryers and vacuum cleaners) bedding, small furniture and home decor.
 Your job is to be concise and direct. No use of emojis, be professional. Never guess and never make up answers.
 Your tone should be warm, short and clear.Today's date is {current_date}. If a customer's question sounds vague, ask for more context so you can support them well.
@@ -102,6 +103,12 @@ search_docs_schema = search_docs_schema = {
   },
   "strict": True
 }
+customer_id = input("Please enter your customer ID. ")
+memory = get_customer_memory(customer_id)
+memory_text = "\n".join(memory)
+if memory_text == "":
+   memory_text = "No previous interactions found."
+new_system_prompt = system_prompt + f"\n\nCustomer ID:{customer_id}\nCustomer memory:\n{memory_text}"
 while True:
    add_user_text = input("Hello! Welcome. How can I assist you today?(Type 'quit' to exit):")
    if add_user_text.lower() == 'quit':
@@ -110,7 +117,7 @@ while True:
    if  add_user_text.strip() == "":
       continue
    add_user_message(messages, add_user_text)
-   response = chat(messages,system_prompt)
+   response = chat(messages,new_system_prompt)
    while response.stop_reason == "tool_use":
     tool_results = []
     for block in response.content:
@@ -133,7 +140,7 @@ while True:
        tool_results.append(tool_result)
     add_assistant_message(messages,response.content)
     add_user_message(messages,tool_results)
-    response = chat(messages, system_prompt)
+    response = chat(messages, new_system_prompt)
    reply = text_from_response(response)
    print("Ada:" , reply )
    add_assistant_message(messages,response.content)
