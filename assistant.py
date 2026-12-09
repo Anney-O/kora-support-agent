@@ -45,7 +45,7 @@ def chat(messages,system_prompt=None):
      "model": model,
      "messages": messages,
      "max_tokens": 1000,
-      "tools": [create_ticket_schema, lookup_order_schema,search_docs_schema]
+      "tools": [create_ticket_schema, lookup_order_schema,search_docs_schema, save_fact_schema]
     }
     if system_prompt:
        params["system"] = system_prompt
@@ -103,6 +103,22 @@ search_docs_schema = search_docs_schema = {
   },
   "strict": True
 }
+save_fact_schema = {
+    "name": "save_fact",
+    "description": "Saves one short note about the customer to their profile, so it can be remembered in future chats. Use it only for lasting preferences or useful context, such as how they like to be contacted or a recurring issue. Do not save card numbers, passwords, or anything already recorded in orders or tickets.",
+    "input_schema": {
+        "type": "object",
+        "properties": {
+            "fact": {
+                "type": "string",
+                "description": "One short, plain sentence describing the thing to remember, written in the third person, for example: Prefers delivery on Saturdays."
+            }
+        },
+        "required": ["fact"],
+        "additionalProperties": False
+    },
+    "strict": True
+}
 customer_id = input("Please enter your customer ID. ")
 memory = get_customer_memory(customer_id)
 memory_text = "\n".join(memory)
@@ -131,6 +147,9 @@ while True:
           result = lookup_order(**tool_input)
        elif tool_name == "search_docs":
           result = search_by_embeddings(**tool_input)
+       elif tool_name == "save_fact":
+           save_fact(customer_id,**tool_input)
+           result = {"status": "saved"}
        result_text = json.dumps(result)
        tool_result = {
           "type": "tool_result",
