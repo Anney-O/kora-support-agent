@@ -59,4 +59,4 @@ Try customer ID `KH-CUST-0001`.
 
 ## Next
 
-End-to-end eval of Ada's behaviour, pytest tests, and an MCP server.
+End-to-end eval of Ada's behaviour, pytest tests, and an MCP server

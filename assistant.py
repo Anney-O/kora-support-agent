@@ -51,6 +51,35 @@ def chat(messages,system_prompt=None):
        params["system"] = system_prompt
     response = client.messages.create(**params)
     return response
+def ask_ada(messages, user_text, system_prompt, customer_id):
+    tools_called = []
+    add_user_message(messages, user_text)
+    response = chat(messages, system_prompt)
+    while response.stop_reason == "tool_use":
+       tool_results = []
+       for block in response.content:
+          if block.type == "tool_use":
+             tool_name = block.name
+             tool_input = block.input
+             tool_id = block.id
+             tools_called.append(tool_name)
+             if tool_name == "create_ticket":
+                result = create_ticket(**tool_input)
+             elif tool_name == "lookup_order":
+                result = lookup_order(**tool_input)
+             elif tool_name == "search_docs":
+                result = search_by_embeddings(**tool_input)
+             elif tool_name == "save_fact":
+                save_fact(customer_id, **tool_input)
+                result = {"status": "saved"}
+             result_text = json.dumps(result)
+             tool_results.append({"type": "tool_result", "tool_use_id": tool_id, "content": result_text}) 
+       add_assistant_message(messages, response.content)   
+       add_user_message(messages, tool_results)
+       response = chat(messages, system_prompt)
+    reply = text_from_response(response)
+    add_assistant_message(messages, response.content)
+    return reply, tools_called    
 lookup_order_schema = {
   "name": "lookup_order",
   "description": "Looks up a single existing order by its order ID and returns the full order record. Use this when the user asks about the details or status of a specific order and has given an order ID. The match is case-insensitive and ignores leading or trailing spaces. If no order has that ID, the tool returns an object with an \"error\" field reading \"The order was not found\"; in that case, tell the user no matching order was found and ask them to double-check the ID rather than guessing another one. This tool is read-only: it cannot create, modify, or cancel orders, and it cannot search by customer name, date, or any field other than the order ID. Do not call it unless an order ID is known; ask the user for it if missing.",
@@ -119,47 +148,19 @@ save_fact_schema = {
     },
     "strict": True
 }
-customer_id = input("Please enter your customer ID. ")
-memory = get_customer_memory(customer_id)
-memory_text = "\n".join(memory)
-if memory_text == "":
-   memory_text = "No previous interactions found."
-new_system_prompt = system_prompt + f"\n\nCustomer ID:{customer_id}\nCustomer memory:\n{memory_text}"
-while True:
-   add_user_text = input("Hello! Welcome. How can I assist you today?(Type 'quit' to exit):")
-   if add_user_text.lower() == 'quit':
-      print("Thank you for contacting Kora Homes! It was a pleasure assisting you today!") 
-      break  
-   if  add_user_text.strip() == "":
-      continue
-   add_user_message(messages, add_user_text)
-   response = chat(messages,new_system_prompt)
-   while response.stop_reason == "tool_use":
-    tool_results = []
-    for block in response.content:
-     if block.type == "tool_use":
-       tool_name = block.name
-       tool_input = block.input
-       tool_id = block.id
-       if tool_name == "create_ticket":
-          result = create_ticket(**tool_input)
-       elif tool_name == "lookup_order":
-          result = lookup_order(**tool_input)
-       elif tool_name == "search_docs":
-          result = search_by_embeddings(**tool_input)
-       elif tool_name == "save_fact":
-           save_fact(customer_id,**tool_input)
-           result = {"status": "saved"}
-       result_text = json.dumps(result)
-       tool_result = {
-          "type": "tool_result",
-          "tool_use_id": tool_id,
-          "content": result_text
-        }
-       tool_results.append(tool_result)
-    add_assistant_message(messages,response.content)
-    add_user_message(messages,tool_results)
-    response = chat(messages, new_system_prompt)
-   reply = text_from_response(response)
-   print("Ada:" , reply )
-   add_assistant_message(messages,response.content)
+if __name__ == "__main__":
+    customer_id = input("Please enter your customer ID. ")
+    memory = get_customer_memory(customer_id)
+    memory_text = "\n".join(memory)
+    if memory_text == "":
+        memory_text = "No previous interactions found."
+    new_system_prompt = system_prompt + f"\n\nCustomer ID: {customer_id}\nCustomer memory:\n{memory_text}"
+    while True:
+        add_user_text = input("Hello! Welcome. How can I assist you today?(Type 'quit' to exit):")
+        if add_user_text.lower() == 'quit':
+            print("Thank you for contacting Kora Homes! It was a pleasure assisting you today!")
+            break
+        if add_user_text.strip() == "":
+            continue
+        reply, tools_called = ask_ada(messages, add_user_text, new_system_prompt, customer_id)
+        print("Ada:", reply)
