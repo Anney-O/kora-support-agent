@@ -26,6 +26,14 @@ I built a retrieval eval of 8 labelled questions (easy, medium and hard):
 
 Keyword search failed on questions phrased differently from the documents (for example payment questions). Embeddings fixed both, so Ada uses embeddings.
 
+### Behaviour tests for Ada
+
+`ada_eval.py` sends 5 customer messages to Ada and checks which tool she calls and what she says: an unknown question must trigger a document search before she says she has no information, a card number must never be saved, an upset customer with an order number gets a ticket, an order status question uses the order lookup, and a returns question uses document search.
+
+All 5 passed on each of 3 runs. An earlier version failed one test intermittently: Ada answered "I don't have information" without searching the documents first. I fixed it with a rule in her system prompt and re-ran the tests to check it held.
+
+These tests are small and check for key phrases in replies, so they catch obvious failures but not every kind of wrong answer.
+
 ## Project structure
 
 - `assistant.py`: chat loop, system prompt, tool definitions and tool loop
@@ -34,6 +42,7 @@ Keyword search failed on questions phrased differently from the documents (for e
 - `embeddings.py`: embeddings search
 - `memory_tools.py`: load and save customer notes
 - `eval.py`: retrieval eval
+- `ada_eval.py`: behaviour tests for Ada (tool choice, refusals, ticket    creation)
 - `docs/`: company policy documents
 - `orders.json`, `customer.json`, `memory.json`: made-up sample data
 
@@ -59,4 +68,6 @@ Try customer ID `KH-CUST-0001`.
 
 ## Next
 
-End-to-end eval of Ada's behaviour, pytest tests, and an MCP server
+## Next
+
+More behaviour tests, pytest tests for the memory and order functions, and checking that customers can only see their own orders.

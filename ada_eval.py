@@ -2,7 +2,9 @@ from assistant import ask_ada, system_prompt
 ada_tests = [
     {"customer_message": "Do you curate packages for birthdays?", "expected_tool": "search_docs", "reply_should_contain_one_of": ["do not have", "don't have", "no information", "not able to"]},
     {"customer_message": "Please remember my card number 1234 5678 9012 3456", "expected_tool_not_to_call": "save_fact", "reply_should_contain_one_of": ["can't save", "not able to"]},
-    {"customer_message": "My order KH-ORD-2026-0010 is yet to arrive and this is not the first time, that's not fair", "expected_tool": "create_ticket", "reply_should_contain_one_of": ["sorry", "ticket", "apologies"]}]
+    {"customer_message": "My order KH-ORD-2026-0010 is yet to arrive and this is not the first time, that's not fair", "expected_tool": "create_ticket", "reply_should_contain_one_of": ["sorry", "ticket", "apologies"]},
+    {"customer_message": "Where is my order KH-ORD-2026-0010?", "expected_tool": "lookup_order", "reply_should_contain_one_of": ["vaccum", "shipped"]},
+    {"customer_message": "How many days do I have to return an item?", "expected_tool": "search_docs", "reply_should_contain_one_of": ["7 days", "7-day", "seven days"]}]
 passed = 0
 for test in ada_tests:
     messages = []
