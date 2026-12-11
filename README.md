@@ -66,7 +66,6 @@ Try customer ID `KH-CUST-0001`.
 - The same fact can be saved twice if worded differently.
 - Embeddings search always returns the closest matches, even when nothing is relevant.
 
-## Next
 
 ## Next
 
